@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <title>Video Search Engine</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .search-box { width: 100%; padding: 10px; margin-bottom: 20px; }
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <h2>Video Search</h2>
+    <input type="text" id="searchInput" class="search-box" placeholder="နာမည်ရိုက်ရှာပါ...">
+    <div id="results"></div>
+
+    <script>
+        // သင့် JSON link ၅ ခုကို ဒီမှာထည့်ပါ
+        const jsonUrls = [
+            "https://bluetvpro.com/bluesever/usa/1",
+            "https://bluetvpro.com/bluesever/usa/2",
+            "https://bluetvpro.com/bluesever/vipjp/2",
+            "https://bluetvpro.com/bluesever/vipjp/1",
+            "URL_5"
+        ];
+
+        let allData = [];
+
+        async function fetchData() {
+            for (let url of jsonUrls) {
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    allData.push(data);
+                } catch (err) {
+                    console.log("Error fetching:", url);
+                }
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = "";
+
+            const filtered = allData.filter(item => item.name.toLowerCase().includes(query));
+
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>${item.name}</h3>
+                    <p><a href="${item.download}" target="_blank">Download Link</a></p>
+                `;
+                resultsDiv.appendChild(div);
+            });
+        });
+
+        fetchData();
+    </script>
+</body>
+</html>
