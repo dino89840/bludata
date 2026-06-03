@@ -2,41 +2,46 @@
 <html lang="my">
 <head>
     <meta charset="UTF-8">
-    <title>Video Search Engine</title>
+    <title>Video Info Search</title>
     <style>
         body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
-        .search-box { width: 100%; padding: 10px; margin-bottom: 20px; }
-        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h3 { margin-top: 0; }
+        .search-box { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ccc; }
+        .card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card img { max-width: 150px; margin-right: 10px; border-radius: 5px; }
+        .info-text { font-size: 14px; color: #555; margin: 10px 0; }
+        .links { margin-top: 10px; }
+        .links a { display: inline-block; padding: 5px 10px; background: #007bff; color: white; border-radius: 4px; text-decoration: none; margin-right: 5px; }
     </style>
 </head>
 <body>
 
-    <h2>Video Search</h2>
+    <h2>Data Search</h2>
     <input type="text" id="searchInput" class="search-box" placeholder="နာမည်ရိုက်ရှာပါ...">
     <div id="results"></div>
 
     <script>
-        // သင့် JSON link ၅ ခုကို ဒီမှာထည့်ပါ
         const jsonUrls = [
-            "https://bluetvpro.com/bluesever/usa/1",
-            "https://bluetvpro.com/bluesever/usa/2",
             "https://bluetvpro.com/bluesever/vipjp/2",
             "https://bluetvpro.com/bluesever/vipjp/1",
-            "URL_5"
+            "https://bluetvpro.com/bluesever/usa/2",
+            "https://bluetvpro.com/bluesever/usa/1"
         ];
 
         let allData = [];
 
-        async function fetchData() {
+        async function loadAllData() {
             for (let url of jsonUrls) {
                 try {
-                    const response = await fetch(url);
-                    const data = await response.json();
-                    allData.push(data);
-                } catch (err) {
-                    console.log("Error fetching:", url);
-                }
+                    const response = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(url));
+                    const resJson = await response.json();
+                    const data = JSON.parse(resJson.contents);
+                    
+                    if (Array.isArray(data)) {
+                        allData = allData.concat(data);
+                    } else {
+                        allData.push(data);
+                    }
+                } catch (err) { console.error("Error:", err); }
             }
         }
 
@@ -45,20 +50,30 @@
             const resultsDiv = document.getElementById('results');
             resultsDiv.innerHTML = "";
 
-            const filtered = allData.filter(item => item.name.toLowerCase().includes(query));
+            if (query.length < 2) return;
+
+            const filtered = allData.filter(item => item.name && item.name.toLowerCase().includes(query));
 
             filtered.forEach(item => {
                 const div = document.createElement('div');
                 div.className = 'card';
                 div.innerHTML = `
                     <h3>${item.name}</h3>
-                    <p><a href="${item.download}" target="_blank">Download Link</a></p>
+                    <div class="images">
+                        ${item.photo1 ? `<img src="${item.photo1}" onerror="this.style.display='none'">` : ''}
+                        ${item.photo2 ? `<img src="${item.photo2}" onerror="this.style.display='none'">` : ''}
+                    </div>
+                    <p class="info-text">${item.info || 'No info'}</p>
+                    <div class="links">
+                        ${item.download ? `<a href="${item.download}" target="_blank">Download</a>` : ''}
+                        ${item.dmega ? `<a href="${item.dmega}" target="_blank">Stream/Mega</a>` : ''}
+                    </div>
                 `;
                 resultsDiv.appendChild(div);
             });
         });
 
-        fetchData();
+        loadAllData();
     </script>
 </body>
 </html>
